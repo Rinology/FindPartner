@@ -1,9 +1,9 @@
 import { useStoreContext } from '../StoreContext';
 
 export default function ControlArea() {
-    const { searchQuery, setSearchQuery, selectedRegion, setSelectedRegion, resetFilters, selectedBrands, isPremiumOnly, isOneCareOnly, isLocationActive, isShowAllActive, setIsShowAllActive, setIsBottomSheetExpanded } = useStoreContext();
+    const { searchQuery, setSearchQuery, selectedRegion, setSelectedRegion, resetFilters, selectedBrands, isPremiumOnly, isOneCareOnly, isTestRideOnly, isAsOnly, isLocationActive, isShowAllActive, setIsShowAllActive, setIsBottomSheetExpanded } = useStoreContext();
 
-    const hasFilters = searchQuery !== "" || selectedBrands.length > 0 || selectedRegion !== 'all' || isPremiumOnly || isOneCareOnly || isLocationActive;
+    const hasFilters = searchQuery !== "" || selectedBrands.length > 0 || selectedRegion !== 'all' || isPremiumOnly || isOneCareOnly || isTestRideOnly || isAsOnly || isLocationActive;
 
     const handleHomeClick = () => {
         if (!hasFilters) {

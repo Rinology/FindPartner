@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { fetchStoreData } from './api';
-import { calculateDistance, extractRegionFromAddress, getStoreLatLng } from './utils/mapUtils';
+import { calculateDistance, extractRegionFromAddress, getStoreLatLng, hasTechSupport, isTestRideAvailable } from './utils/mapUtils';
 import { useDebounce } from './hooks/useDebounce';
 
 const StoreContext = createContext();
@@ -15,6 +15,8 @@ export function StoreProvider({ children }) {
     const [selectedBrands, setSelectedBrands] = useState([]);
     const [isPremiumOnly, setIsPremiumOnly] = useState(false);
     const [isOneCareOnly, setIsOneCareOnly] = useState(false);
+    const [isTestRideOnly, setIsTestRideOnly] = useState(false);
+    const [isAsOnly, setIsAsOnly] = useState(false);
     const [selectedRegion, setSelectedRegion] = useState('all');
 
     // User Location & Selection
@@ -57,8 +59,8 @@ export function StoreProvider({ children }) {
     }, []);
 
     useEffect(() => {
-        const cacheKey = 'findpartner_data_cache';
-        const cacheTimeKey = 'findpartner_data_cache_time';
+        const cacheKey = 'findpartner_data_cache_v2';
+        const cacheTimeKey = 'findpartner_data_cache_time_v2';
         const cachedData = sessionStorage.getItem(cacheKey);
         const cacheTime = sessionStorage.getItem(cacheTimeKey);
         const now = new Date().getTime();
@@ -87,6 +89,11 @@ export function StoreProvider({ children }) {
     }, []);
 
     const debouncedSearchQuery = useDebounce(searchQuery, 200);
+
+    const regionTotalCount = useMemo(() => {
+        if (selectedRegion === 'all') return allData.length;
+        return allData.filter(store => extractRegionFromAddress(store.address) === selectedRegion).length;
+    }, [allData, selectedRegion]);
 
     const filteredData = useMemo(() => {
         return allData.filter(store => {
@@ -117,6 +124,12 @@ export function StoreProvider({ children }) {
             // OneCare Filter
             if (isOneCareOnly && store.oneCare !== 'O') return false;
 
+            // TestRide Filter
+            if (isTestRideOnly && !isTestRideAvailable(store)) return false;
+
+            // AS (Tech Support) Filter
+            if (isAsOnly && !hasTechSupport(store)) return false;
+
             return true;
         }).sort((a, b) => {
             // 위치 기반 검색 활성화 시, 거리순 정렬 우선
@@ -136,7 +149,7 @@ export function StoreProvider({ children }) {
             if (a.grade !== 'S' && b.grade === 'S') return 1;
             return 0;
         });
-    }, [allData, selectedRegion, debouncedSearchQuery, selectedBrands, isPremiumOnly, isOneCareOnly, isLocationActive, userLocation]);
+    }, [allData, selectedRegion, debouncedSearchQuery, selectedBrands, isPremiumOnly, isOneCareOnly, isTestRideOnly, isAsOnly, isLocationActive, userLocation]);
 
     const resetFilters = () => {
         setSearchQuery("");
@@ -144,17 +157,21 @@ export function StoreProvider({ children }) {
         setSelectedBrands([]);
         setIsPremiumOnly(false);
         setIsOneCareOnly(false);
+        setIsTestRideOnly(false);
+        setIsAsOnly(false);
         setSelectedStore(null);
         setIsLocationActive(false);
         setIsShowAllActive(false);
     };
 
     const value = {
-        allData, filteredData, loading, error,
+        allData, regionTotalCount, filteredData, loading, error,
         searchQuery, setSearchQuery,
         selectedBrands, setSelectedBrands,
         isPremiumOnly, setIsPremiumOnly,
         isOneCareOnly, setIsOneCareOnly,
+        isTestRideOnly, setIsTestRideOnly,
+        isAsOnly, setIsAsOnly,
         selectedRegion, setSelectedRegion,
         userLocation, setUserLocation,
         selectedStore, setSelectedStore,

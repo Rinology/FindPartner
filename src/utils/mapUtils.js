@@ -115,32 +115,44 @@ export function getMarkerIcon(category, grade, isSelected = false) {
     const L = window.L;
     if (!L) return null;
 
-    // 선택 효과: 어색한 배경색 제거, 크기 125%로 확대 (요청 1, 4), 선택시 부유 효과(둥실둥실) 추가
-    const selectedClass = isSelected ? 'scale-125 transition-transform animate-float' : 'transition-transform';
-    const selectedStyle = isSelected ? 'filter: drop-shadow(0 0 12px rgba(59,130,246,0.9));' : '';
-
     if (grade === 'S') {
-        let gradeClass = `grade-s-star`;
+        const w = isSelected ? 40 : 34;
+        const h = isSelected ? 49 : 42;
+        const shadow = isSelected
+            ? 'filter: drop-shadow(0 0 10px rgba(245,158,11,0.85));'
+            : 'filter: drop-shadow(0 2px 4px rgba(0,0,0,0.28));';
         return L.divIcon({
-            className: `custom-pin premium-pin ${gradeClass} flex items-center justify-center ${isSelected ? 'z-[9999]' : ''}`,
-            html: `<i class="fa-solid fa-star drop-shadow-sm ${selectedClass}" style="font-size: 42px; color: #FFD700; text-shadow: 0 0 5px rgba(255, 215, 0, 0.5), -1px -1px 0 rgba(255, 255, 255, 0.9) inset, 1px 1px 2px rgba(255, 255, 255, 0.8); ${selectedStyle}"></i>`,
-            iconSize: isSelected ? [48, 48] : [42, 42],
-            iconAnchor: isSelected ? [24, 24] : [21, 21],
-            popupAnchor: [0, -20]
+            className: `custom-pin premium-pin grade-s-star flex items-end justify-center ${isSelected ? 'z-[9999]' : ''}`,
+            html: `<svg width="${w}" height="${h}" viewBox="0 0 32 39" style="transform-origin: bottom center; ${shadow}" class="transition-transform">
+                <path d="M16 1.5C8 1.5 1.5 8 1.5 16c0 10.2 14.5 21.5 14.5 21.5S30.5 26.2 30.5 16C30.5 8 24 1.5 16 1.5z" fill="#E68A00" stroke="#ffffff" stroke-width="2.2"/>
+                <path d="M16 4.2c-6.5 0-11.8 5.2-11.8 11.7 0 2 .5 3.9 1.4 5.6 2.5-6.2 8.2-10.5 14.9-11 2.2-.2 4.3.1 6.2.7C24.9 7.1 20.8 4.2 16 4.2z" fill="#F59E0B" opacity="0.55"/>
+                <path d="M16 9.3l2 4.1 4.5.6-3.3 3.2.8 4.5-4-2.1-4 2.1.8-4.5-3.3-3.2 4.5-.6 2-4.1z" fill="#ffffff"/>
+            </svg>`,
+            iconSize: [w, h],
+            iconAnchor: [w / 2, h],
+            popupAnchor: [0, -(h - 2)]
         });
     }
 
-    // 일반 대리점 핀 색상 브랜드 블루로 변경 (요청 8)
     let color = '#2f6286';
     if (category === 'testride') color = '#72bf44';
     if (category === 'onecare') color = '#3a86ff';
 
+    const w = isSelected ? 32 : 26;
+    const h = isSelected ? 40 : 33;
+    const shadow = isSelected
+        ? 'filter: drop-shadow(0 0 10px rgba(59,130,246,0.85));'
+        : 'filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25));';
+
     return L.divIcon({
-        className: `custom-pin flex items-center justify-center ${isSelected ? 'z-[9999]' : ''}`,
-        html: `<i class="fa-solid fa-location-dot ${selectedClass}" style="color:${color}; font-size:30px; drop-shadow: 0 4px 6px rgba(0,0,0,0.3); ${selectedStyle}"></i>`,
-        iconSize: isSelected ? [36, 36] : [30, 30],
-        iconAnchor: isSelected ? [18, 36] : [15, 30],
-        popupAnchor: [0, -32]
+        className: `custom-pin flex items-end justify-center ${isSelected ? 'z-[9999]' : ''}`,
+        html: `<svg width="${w}" height="${h}" viewBox="0 0 24 30" style="transform-origin: bottom center; ${shadow}" class="transition-transform">
+            <path d="M12 1C5.9 1 1 5.9 1 12c0 7.7 11 17 11 17s11-9.3 11-17C23 5.9 18.1 1 12 1z" fill="${color}" stroke="#ffffff" stroke-width="1.8"/>
+            <circle cx="12" cy="11.5" r="4" fill="#ffffff"/>
+        </svg>`,
+        iconSize: [w, h],
+        iconAnchor: [w / 2, h],
+        popupAnchor: [0, -(h - 1)]
     });
 }
 
@@ -182,15 +194,37 @@ export function getDisplayBrands(store) {
 }
 
 export function getBrandBadgeClass(brand) {
-    let bgClass = "bg-gray-100 text-gray-600";
+    let badgeClass = "bg-white text-gray-600 border border-gray-300";
     if (brand === '퀄리스포츠') {
-        bgClass = "bg-[#2f6286] text-white shadow-sm";
+        badgeClass = "bg-white text-[#2f6286] border border-[#2f6286]/45";
     } else if (brand === '엑스트론') {
-        bgClass = "bg-[#231f20] text-white shadow-sm";
+        badgeClass = "bg-white text-[#231f20] border border-[#231f20]/35";
     } else if (brand === '퀄리바이크') {
-        bgClass = "bg-[#72bf44] text-white shadow-sm";
+        badgeClass = "bg-white text-[#4b8a24] border border-[#72bf44]/60";
     } else if (brand === '케어엑스' || brand === '케이엑스') {
-        bgClass = "bg-[#ff3b30] text-white shadow-sm";
+        badgeClass = "bg-white text-[#d92b22] border border-[#ff3b30]/45";
     }
-    return bgClass;
+    return badgeClass;
+}
+
+export function getTechSupportScopes(store) {
+    const raw = store?.techSupport;
+    if (!raw || typeof raw !== 'string') return [];
+    const seen = new Set();
+    return raw
+        .split(',')
+        .map(item => item.trim())
+        .filter(item => {
+            if (!item || seen.has(item)) return false;
+            seen.add(item);
+            return true;
+        });
+}
+
+export function hasTechSupport(store) {
+    return getTechSupportScopes(store).length > 0;
+}
+
+export function isTestRideAvailable(store) {
+    return store?.testRide === 'O' || store?.testRide === '시승가능';
 }

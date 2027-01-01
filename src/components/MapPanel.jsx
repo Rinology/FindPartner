@@ -10,8 +10,17 @@ function createTooltipElement(text) {
 }
 
 export default function MapPanel() {
-    const { filteredData, selectedStore, setSelectedStore, isBottomSheetExpanded, setIsBottomSheetExpanded, isMobile, userLocation, setUserLocation, selectedBrands, setSelectedBrands, isPremiumOnly, setIsPremiumOnly, isOneCareOnly, setIsOneCareOnly, selectedRegion, isLocationActive, setIsLocationActive, isClustered, setIsClustered } = useStoreContext();
+    const { filteredData, selectedStore, setSelectedStore, isBottomSheetExpanded, setIsBottomSheetExpanded, isMobile, userLocation, setUserLocation, selectedBrands, setSelectedBrands, isPremiumOnly, setIsPremiumOnly, isOneCareOnly, setIsOneCareOnly, isTestRideOnly, setIsTestRideOnly, isAsOnly, setIsAsOnly, selectedRegion, isLocationActive, setIsLocationActive, isClustered, setIsClustered } = useStoreContext();
     const [isBrandDropdownOpen, setIsBrandDropdownOpen] = React.useState(false);
+    const [isServiceDropdownOpen, setIsServiceDropdownOpen] = React.useState(false);
+
+    const activeServiceCount = [isOneCareOnly, isTestRideOnly, isAsOnly].filter(Boolean).length;
+
+    const resetServices = () => {
+        setIsOneCareOnly(false);
+        setIsTestRideOnly(false);
+        setIsAsOnly(false);
+    };
 
     const toggleBrand = (brand) => {
         if (selectedBrands.includes(brand)) {
@@ -62,6 +71,7 @@ export default function MapPanel() {
             // Map events
             map.on('click', () => {
                 setIsBrandDropdownOpen(false);
+                setIsServiceDropdownOpen(false);
             });
 
             // Map controls are managed via React UI, no native zoom control needed
@@ -104,10 +114,11 @@ export default function MapPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedRegion]);
     
-    // Auto-close Brand Dropdown when ListPanel is used
+    // Auto-close Dropdowns when ListPanel is used
     useEffect(() => {
         if (selectedStore || isBottomSheetExpanded) {
             setIsBrandDropdownOpen(false);
+            setIsServiceDropdownOpen(false);
         }
     }, [selectedStore, isBottomSheetExpanded]);
 
@@ -141,13 +152,14 @@ export default function MapPanel() {
                 marker.bindTooltip(createTooltipElement(store.name), { 
                     permanent: isSelected, 
                     direction: 'top', 
-                    offset: [0, -25], 
+                    offset: [0, -34], 
                     className: `font-bold text-xs shadow-sm rounded ${isSelected ? 'bg-blue-600 text-white border-blue-700' : ''}` 
                 });
 
                 marker.on('click', () => {
                     setSelectedStore(store);
                     setIsBrandDropdownOpen(false);
+                    setIsServiceDropdownOpen(false);
                 });
 
                 newMarkers.push(marker);
@@ -217,7 +229,7 @@ export default function MapPanel() {
             marker.bindTooltip(createTooltipElement(marker.storeData.name), {
                 permanent: isSelected,
                 direction: 'top',
-                offset: [0, -25],
+                offset: [0, -34],
                 className: `font-bold text-xs shadow-sm rounded ${isSelected ? 'bg-blue-600 text-white border-blue-700' : ''}`
             });
             if (marker.getElement()) {
@@ -315,7 +327,10 @@ export default function MapPanel() {
                 {/* Brand Filter */}
                 <div className="relative">
                     <button 
-                        onClick={() => setIsBrandDropdownOpen(!isBrandDropdownOpen)}
+                        onClick={() => {
+                            setIsBrandDropdownOpen(!isBrandDropdownOpen);
+                            setIsServiceDropdownOpen(false);
+                        }}
                         className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-extrabold shadow-md transition-all ${selectedBrands.length > 0 ? 'bg-gray-100 text-gray-800 border-2 border-gray-400' : 'bg-white text-gray-700 border-2 border-gray-200 hover:bg-gray-50'}`}
                     >
                         <img src="https://cdn.xtron-guide.kr/Common-logo/X_logo_black_v2.webp" alt="Xtron Logo" className="w-3.5 h-3.5 object-contain" />
@@ -347,21 +362,71 @@ export default function MapPanel() {
 
                 {/* Premium Filter */}
                 <button 
-                    onClick={() => setIsPremiumOnly(!isPremiumOnly)}
+                    onClick={() => {
+                        setIsPremiumOnly(!isPremiumOnly);
+                        setIsBrandDropdownOpen(false);
+                        setIsServiceDropdownOpen(false);
+                    }}
                     className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-extrabold shadow-md transition-all ${isPremiumOnly ? 'bg-amber-100 text-amber-700 border-2 border-amber-500' : 'bg-white text-gray-700 border-2 border-gray-200 hover:bg-gray-50'}`}
                 >
                     <i className="fa-solid fa-star"></i>
                     <span>우수협력점</span>
                 </button>
 
-                {/* OneCare Filter */}
-                <button 
-                    onClick={() => setIsOneCareOnly(!isOneCareOnly)}
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-extrabold shadow-md transition-all ${isOneCareOnly ? 'bg-blue-100 text-blue-700 border-2 border-blue-500' : 'bg-white text-gray-700 border-2 border-gray-200 hover:bg-gray-50'}`}
-                >
-                    <i className="fa-solid fa-screwdriver-wrench"></i>
-                    <span>원케어</span>
-                </button>
+                {/* Service Filter Dropdown */}
+                <div className="relative">
+                    <button 
+                        onClick={() => {
+                            setIsServiceDropdownOpen(!isServiceDropdownOpen);
+                            setIsBrandDropdownOpen(false);
+                        }}
+                        className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-extrabold shadow-md transition-all ${activeServiceCount > 0 ? 'bg-blue-50 text-blue-700 border-2 border-blue-500' : 'bg-white text-gray-700 border-2 border-gray-200 hover:bg-gray-50'}`}
+                    >
+                        <i className="fa-solid fa-sliders text-xs"></i>
+                        <span className="whitespace-nowrap">{activeServiceCount > 0 ? `서비스 (${activeServiceCount})` : '서비스'}</span>
+                        <i className={`fa-solid fa-chevron-down text-[10px] transition-transform ${isServiceDropdownOpen ? 'rotate-180' : ''}`}></i>
+                    </button>
+                    {isServiceDropdownOpen && (
+                        <div className="absolute top-full left-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50">
+                            <button 
+                                onClick={resetServices}
+                                className="w-full text-left px-4 py-2 text-xs text-red-500 font-medium hover:bg-red-50 border-b border-gray-50"
+                            >
+                                선택 해제
+                            </button>
+                            <label className="flex items-center gap-2.5 px-4 py-2.5 cursor-pointer hover:bg-gray-50 transition-colors">
+                                <input 
+                                    type="checkbox" 
+                                    checked={isOneCareOnly}
+                                    onChange={() => setIsOneCareOnly(!isOneCareOnly)}
+                                    className="w-4 h-4 text-blue-600 rounded border-gray-300"
+                                />
+                                <i className="fa-solid fa-screwdriver-wrench text-blue-600 w-4 text-center text-xs"></i>
+                                <span className="text-sm font-semibold text-gray-800 whitespace-nowrap">원케어</span>
+                            </label>
+                            <label className="flex items-center gap-2.5 px-4 py-2.5 cursor-pointer hover:bg-gray-50 transition-colors">
+                                <input 
+                                    type="checkbox" 
+                                    checked={isAsOnly}
+                                    onChange={() => setIsAsOnly(!isAsOnly)}
+                                    className="w-4 h-4 text-blue-600 rounded border-gray-300"
+                                />
+                                <i className="fa-solid fa-wrench text-violet-600 w-4 text-center text-xs"></i>
+                                <span className="text-sm font-semibold text-gray-800 whitespace-nowrap">AS 협력점</span>
+                            </label>
+                            <label className="flex items-center gap-2.5 px-4 py-2.5 cursor-pointer hover:bg-gray-50 transition-colors">
+                                <input 
+                                    type="checkbox" 
+                                    checked={isTestRideOnly}
+                                    onChange={() => setIsTestRideOnly(!isTestRideOnly)}
+                                    className="w-4 h-4 text-blue-600 rounded border-gray-300"
+                                />
+                                <i className="fa-solid fa-bicycle text-emerald-600 w-4 text-center text-xs"></i>
+                                <span className="text-sm font-semibold text-gray-800 whitespace-nowrap">시승 가능</span>
+                            </label>
+                        </div>
+                    )}
+                </div>
             </div>
 
             {/* Map Controls (Zoom, Location, Cluster) */}
