@@ -116,17 +116,18 @@ export function getMarkerIcon(category, grade, isSelected = false) {
     if (!L) return null;
 
     if (grade === 'S') {
-        const w = isSelected ? 40 : 34;
-        const h = isSelected ? 49 : 42;
+        const w = isSelected ? 42 : 36;
+        const h = isSelected ? 51 : 44;
         const shadow = isSelected
-            ? 'filter: drop-shadow(0 0 10px rgba(245,158,11,0.85));'
-            : 'filter: drop-shadow(0 2px 4px rgba(0,0,0,0.28));';
+            ? 'filter: drop-shadow(0 0 11px rgba(255,225,0,0.95));'
+            : 'filter: drop-shadow(0 2px 4px rgba(0,0,0,0.24));';
         return L.divIcon({
             className: `custom-pin premium-pin grade-s-star flex items-end justify-center ${isSelected ? 'z-[9999]' : ''}`,
             html: `<svg width="${w}" height="${h}" viewBox="0 0 32 39" style="transform-origin: bottom center; ${shadow}" class="transition-transform">
-                <path d="M16 1.5C8 1.5 1.5 8 1.5 16c0 10.2 14.5 21.5 14.5 21.5S30.5 26.2 30.5 16C30.5 8 24 1.5 16 1.5z" fill="#E68A00" stroke="#ffffff" stroke-width="2.2"/>
-                <path d="M16 4.2c-6.5 0-11.8 5.2-11.8 11.7 0 2 .5 3.9 1.4 5.6 2.5-6.2 8.2-10.5 14.9-11 2.2-.2 4.3.1 6.2.7C24.9 7.1 20.8 4.2 16 4.2z" fill="#F59E0B" opacity="0.55"/>
-                <path d="M16 9.3l2 4.1 4.5.6-3.3 3.2.8 4.5-4-2.1-4 2.1.8-4.5-3.3-3.2 4.5-.6 2-4.1z" fill="#ffffff"/>
+                <path d="M16 1.5C8 1.5 1.5 8 1.5 16c0 10.2 14.5 21.5 14.5 21.5S30.5 26.2 30.5 16C30.5 8 24 1.5 16 1.5z" fill="#ffffff" stroke="#FACC15" stroke-width="1.3"/>
+                <path d="M16 7.4l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6-4.3-4.2 6-.9L16 7.4z" fill="#FFE100" stroke="#EAB308" stroke-width="0.5" stroke-linejoin="round"/>
+                <path d="M16 8.6l2.1 4.3-2.1 1.4-2.1-1.4L16 8.6z" fill="#FFFDE7" opacity="0.9"/>
+                <path d="M9.6 14.6l4.4-.6.8 1.6-3.2 1.8-2-2.8z" fill="#FEF08A" opacity="0.65"/>
             </svg>`,
             iconSize: [w, h],
             iconAnchor: [w / 2, h],
