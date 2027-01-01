@@ -11,7 +11,7 @@ export default function ListPanel() {
         filteredData, loading, error, 
         isMobile, 
         selectedStore, setSelectedStore,
-        searchQuery, selectedBrands, selectedRegion, isPremiumOnly, isOneCareOnly, isLocationActive, isShowAllActive,
+        searchQuery, selectedBrands, selectedRegion, isPremiumOnly, isOneCareOnly, isShowAllActive,
         isBottomSheetExpanded, setIsBottomSheetExpanded 
     } = useStoreContext();
     
@@ -79,7 +79,7 @@ export default function ListPanel() {
         };
     }, [isMobile, setIsBottomSheetExpanded, isBottomSheetExpanded]);
 
-    const hasFilters = searchQuery !== "" || selectedBrands.length > 0 || selectedRegion !== 'all' || isPremiumOnly || isOneCareOnly || isLocationActive;
+    const hasFilters = searchQuery !== "" || selectedBrands.length > 0 || selectedRegion !== 'all' || isPremiumOnly || isOneCareOnly;
     const showList = hasFilters || isShowAllActive;
 
     if (!isMobile) {
