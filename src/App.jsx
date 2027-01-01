@@ -1,5 +1,4 @@
-﻿import React from 'react';
-import { StoreProvider } from './StoreContext';
+﻿import { StoreProvider } from './StoreContext';
 import Layout from './Layout';
 
 function App() {

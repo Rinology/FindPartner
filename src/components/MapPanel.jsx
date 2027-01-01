@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useStoreContext } from '../StoreContext';
-import { escapeHTML, getMarkerIcon, getStoreLatLng, getPopupHTML } from '../utils/mapUtils';
+import { getMarkerIcon, getStoreLatLng, getStoreKey } from '../utils/mapUtils';
 import { CONFIG } from '../config';
 
 export default function MapPanel() {
@@ -19,6 +19,12 @@ export default function MapPanel() {
     const markerClusterGroup = useRef(null);
     const markersRef = useRef([]);
     const userMarkerRef = useRef(null);
+    const prevSelectedMarkerRef = useRef(null);
+    const selectedStoreRef = useRef(selectedStore);
+
+    useEffect(() => {
+        selectedStoreRef.current = selectedStore;
+    }, [selectedStore]);
 
     useEffect(() => {
         if (!mapInstance.current && window.L) {
@@ -89,6 +95,7 @@ export default function MapPanel() {
                 mapInstance.current.fitBounds(bounds, { padding: [50, 50], maxZoom: 13, animate: true, duration: 1.0 });
             }
         }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedRegion]);
     
     // Auto-close Brand Dropdown when ListPanel is used
@@ -108,17 +115,21 @@ export default function MapPanel() {
         clusterGroup.clearLayers();
         markersRef.current.forEach(m => map.removeLayer(m));
         markersRef.current = [];
+        prevSelectedMarkerRef.current = null;
 
         const newMarkers = [];
+        const currentSelectedKey = getStoreKey(selectedStoreRef.current);
 
         filteredData.forEach(store => {
             const pos = getStoreLatLng(store);
             if (pos) {
                 const grade = store.grade;
-                const isSelected = selectedStore && selectedStore.name === store.name;
+                const storeKey = getStoreKey(store);
+                const isSelected = Boolean(currentSelectedKey && currentSelectedKey === storeKey);
                 const customIcon = getMarkerIcon(store.category, grade, isSelected);
                 const marker = L.marker([pos.lat, pos.lng], { icon: customIcon });
                 marker.storeData = store;
+                marker.storeKey = storeKey;
                 
                 // Tooltip
                 marker.bindTooltip(store.name, { 
@@ -134,6 +145,9 @@ export default function MapPanel() {
                 });
 
                 newMarkers.push(marker);
+                if (isSelected) {
+                    prevSelectedMarkerRef.current = marker;
+                }
                 
                 if (isClustered) {
                     clusterGroup.addLayer(marker);
@@ -186,61 +200,67 @@ export default function MapPanel() {
         }
     }, [userLocation]);
 
-    // Focus marker when selectedStore changes
+    // Focus marker when selectedStore changes (update only previous & current marker)
     useEffect(() => {
         if (!mapInstance.current) return;
 
-        // Update all markers dynamically
-        if (markersRef.current) {
-            markersRef.current.forEach(m => {
-                const isSelected = selectedStore && m.storeData.name === selectedStore.name;
-                
-                // Update Icon
-                m.setIcon(getMarkerIcon(m.storeData.category, m.storeData.grade, isSelected));
-                
-                // Update Tooltip
-                m.unbindTooltip();
-                m.bindTooltip(m.storeData.name, { 
-                    permanent: isSelected, 
-                    direction: 'top', 
-                    offset: [0, -25], 
-                    className: `font-bold text-xs shadow-sm rounded ${isSelected ? 'bg-blue-600 text-white border-blue-700' : ''}` 
-                });
-                
-                // Z-index management
-                if (isSelected && m.getElement()) {
-                    m.getElement().style.zIndex = 9999;
-                } else if (!isSelected && m.getElement()) {
-                    m.getElement().style.zIndex = "";
-                }
+        const applyMarkerStyle = (marker, isSelected) => {
+            if (!marker) return;
+            marker.setIcon(getMarkerIcon(marker.storeData.category, marker.storeData.grade, isSelected));
+            marker.unbindTooltip();
+            marker.bindTooltip(marker.storeData.name, {
+                permanent: isSelected,
+                direction: 'top',
+                offset: [0, -25],
+                className: `font-bold text-xs shadow-sm rounded ${isSelected ? 'bg-blue-600 text-white border-blue-700' : ''}`
             });
+            if (marker.getElement()) {
+                marker.getElement().style.zIndex = isSelected ? 9999 : "";
+            }
+        };
+
+        if (prevSelectedMarkerRef.current) {
+            applyMarkerStyle(prevSelectedMarkerRef.current, false);
+            prevSelectedMarkerRef.current = null;
         }
 
         if (!selectedStore) return;
 
-        const storeMarker = markersRef.current.find(m => m.storeData.name === selectedStore.name);
+        const targetKey = getStoreKey(selectedStore);
+        const storeMarker = markersRef.current.find(m => m.storeKey === targetKey);
         if (storeMarker) {
-            if (!isMobile) {
-                // Focus marker directly in the center for desktop
+            applyMarkerStyle(storeMarker, true);
+            prevSelectedMarkerRef.current = storeMarker;
+
+            const focusOnMarker = () => {
                 const pos = getStoreLatLng(selectedStore);
-                if (pos) {
+                if (pos && mapInstance.current) {
                     const currentZoom = mapInstance.current.getZoom();
                     const targetZoom = currentZoom < 17 ? 17 : currentZoom;
-                    mapInstance.current.flyTo([pos.lat, pos.lng], targetZoom, { animate: true, duration: 1.0 });
+                    mapInstance.current.flyTo([pos.lat, pos.lng], targetZoom, { animate: true, duration: isMobile ? 0.5 : 1.0 });
                 }
+            };
+
+            const executeFocus = () => {
+                if (isClustered && markerClusterGroup.current && typeof markerClusterGroup.current.zoomToShowLayer === 'function') {
+                    markerClusterGroup.current.zoomToShowLayer(storeMarker, () => {
+                        applyMarkerStyle(storeMarker, true);
+                        focusOnMarker();
+                    });
+                } else {
+                    focusOnMarker();
+                }
+            };
+
+            if (!isMobile) {
+                executeFocus();
             } else {
                 // Wait for bottom sheet animation for mobile
-                setTimeout(() => {
-                    const pos = getStoreLatLng(selectedStore);
-                    if (pos) {
-                        const currentZoom = mapInstance.current.getZoom();
-                        const targetZoom = currentZoom < 17 ? 17 : currentZoom;
-                        mapInstance.current.flyTo([pos.lat, pos.lng], targetZoom, { animate: true, duration: 0.5 });
-                    }
-                }, 300);
+                const timer = setTimeout(executeFocus, 300);
+                return () => clearTimeout(timer);
             }
         }
-    }, [selectedStore, isMobile]);
+    }, [selectedStore, isMobile, isClustered]);
 
     const handleMyLocation = () => {
         if (!mapInstance.current) return;
@@ -268,7 +288,7 @@ export default function MapPanel() {
                         window.isLocationActive = true;
                         map.flyTo([loc.lat, loc.lng], 15, { animate: true, duration: 1.0 });
                     },
-                    err => {
+                    () => {
                         alert("위치 정보를 가져올 수 없습니다. 브라우저의 위치 권한 설정을 확인해주세요.");
                     }
                 );

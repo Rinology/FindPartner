@@ -1,10 +1,7 @@
-import React, { useState } from 'react';
 import { useStoreContext } from '../StoreContext';
 
 export default function ControlArea() {
-    const { searchQuery, setSearchQuery, selectedRegion, setSelectedRegion, resetFilters, selectedBrands, setSelectedBrands, isPremiumOnly, isOneCareOnly, isLocationActive, isShowAllActive, setIsShowAllActive, setIsBottomSheetExpanded } = useStoreContext();
-
-    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const { searchQuery, setSearchQuery, selectedRegion, setSelectedRegion, resetFilters, selectedBrands, isPremiumOnly, isOneCareOnly, isLocationActive, isShowAllActive, setIsShowAllActive, setIsBottomSheetExpanded } = useStoreContext();
 
     const hasFilters = searchQuery !== "" || selectedBrands.length > 0 || selectedRegion !== 'all' || isPremiumOnly || isOneCareOnly || isLocationActive;
 
@@ -15,14 +12,6 @@ export default function ControlArea() {
             resetFilters();
         }
         setIsBottomSheetExpanded(true);
-    };
-
-    const toggleBrand = (brand) => {
-        if (selectedBrands.includes(brand)) {
-            setSelectedBrands(selectedBrands.filter(b => b !== brand));
-        } else {
-            setSelectedBrands([...selectedBrands, brand]);
-        }
     };
 
     const REGIONS = ['서울', '경기', '인천', '강원', '충북', '충남', '대전', '세종', '경북', '경남', '대구', '울산', '부산', '전북', '전남', '광주', '제주'];

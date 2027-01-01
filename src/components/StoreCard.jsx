@@ -1,26 +1,10 @@
 import React from 'react';
-import { getStoreLatLng, getDisplayBrands, getBrandBadgeClass, openNaverNavi, formatBranchName } from '../utils/mapUtils';
+import { getDisplayBrands, getBrandBadgeClass, openNaverNavi, formatBranchName, isStoreClosedToday } from '../utils/mapUtils';
 
-const StoreCard = React.memo(({ store, setSelectedStore, isMobile, setIsBottomSheetExpanded }) => {
+const StoreCard = React.memo(({ store, setSelectedStore }) => {
 
     const handleClick = () => {
         setSelectedStore(store);
-        const pos = getStoreLatLng(store);
-        if (pos && window.L) {
-            const map = window.L.Map._instances ? Object.values(window.L.Map._instances)[0] : null;
-            if (map) {
-                const zoomLvl = isMobile ? 17 : 16;
-                let newPoint = map.project(pos, zoomLvl);
-                if (isMobile) {
-                    const mapHeight = map.getSize().y;
-                    newPoint = newPoint.add([0, -mapHeight * 0.25]);
-                    setIsBottomSheetExpanded(true);
-                } else {
-                    newPoint = newPoint.add([0, 130]);
-                }
-                map.setView(map.unproject(newPoint, zoomLvl), zoomLvl, { animate: true, duration: 0.5 });
-            }
-        }
     };
 
     const isPremium = store.grade === 'S';
@@ -31,8 +15,7 @@ const StoreCard = React.memo(({ store, setSelectedStore, isMobile, setIsBottomSh
     const formattedBranch = formatBranchName(store.branch);
     
     // Check if closed today
-    const todayStr = ['일','월','화','수','목','금','토'][new Date().getDay()];
-    const isClosedToday = store.closed && store.closed.includes(todayStr);
+    const isClosedToday = isStoreClosedToday(store.closed);
 
     return (
         <div 
@@ -109,6 +92,8 @@ const StoreCard = React.memo(({ store, setSelectedStore, isMobile, setIsBottomSh
         </div>
     );
 });
+
+StoreCard.displayName = 'StoreCard';
 
 export default StoreCard;
 

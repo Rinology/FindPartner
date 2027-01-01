@@ -1,7 +1,5 @@
-import React from 'react';
 import { useStoreContext } from '../StoreContext';
 import { getClosestStoreRegion, getBrandBadgeClass } from '../utils/mapUtils';
-import eventBannerImg from '../assets/event_banner.png';
 
 export default function BrandInfo() {
     const { allData, setUserLocation, setIsLocationActive, setSelectedRegion, isLocationActive } = useStoreContext();

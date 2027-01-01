@@ -1,4 +1,3 @@
-import React from 'react';
 import { useStoreContext } from '../StoreContext';
 import { CONFIG } from '../config';
 import ControlArea from './ControlArea';
@@ -17,7 +16,7 @@ export default function Header() {
                         {!isMobile && (
                             <div className="flex items-center gap-2">
                                 <a href={CONFIG.EXTERNAL_SERVICES.KAKAO_CHANNEL} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 px-3 py-1 bg-[#FEE500] hover:bg-[#F4DC00] text-[#000000] text-xs font-bold rounded-full transition-colors shadow-sm">
-                                    <i className="fa-brands fa-kakao text-sm"></i> 카카오톡 1:1상담 하기
+                                    <i className="fa-solid fa-comment text-sm"></i> 카카오톡 1:1상담 하기
                                 </a>
                                 <a href={CONFIG.EXTERNAL_SERVICES.REGIST_CENTER} target="_blank" rel="noreferrer" className="flex items-center px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-full transition-colors shadow-sm">
                                     정품등록센터

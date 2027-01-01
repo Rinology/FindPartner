@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { fetchStoreData } from './api';
-import { calculateDistance, getStoreLatLng } from './utils/mapUtils';
+import { calculateDistance, extractRegionFromAddress, getStoreLatLng } from './utils/mapUtils';
+import { useDebounce } from './hooks/useDebounce';
 
 const StoreContext = createContext();
 
@@ -48,7 +49,7 @@ export function StoreProvider({ children }) {
                     window.userLocation = loc;
                     setIsLocationActive(true); // 권한이 허용되면 토글도 즉시 켜지도록 연동
                 },
-                (error) => {
+                () => {
                     console.warn("Location permission denied or error.");
                 }
             );
@@ -85,16 +86,18 @@ export function StoreProvider({ children }) {
             });
     }, []);
 
+    const debouncedSearchQuery = useDebounce(searchQuery, 200);
+
     const filteredData = useMemo(() => {
         return allData.filter(store => {
             // Region Filter
             if (selectedRegion !== 'all') {
-                if (!store.address || !store.address.includes(selectedRegion)) return false;
+                if (extractRegionFromAddress(store.address) !== selectedRegion) return false;
             }
             
             // Search Query Filter
-            if (searchQuery) {
-                const query = searchQuery.toLowerCase();
+            if (debouncedSearchQuery) {
+                const query = debouncedSearchQuery.toLowerCase();
                 const matchName = store.name && store.name.toLowerCase().includes(query);
                 const matchAddr = store.address && store.address.toLowerCase().includes(query);
                 if (!matchName && !matchAddr) return false;
@@ -133,7 +136,7 @@ export function StoreProvider({ children }) {
             if (a.grade !== 'S' && b.grade === 'S') return 1;
             return 0;
         });
-    }, [allData, selectedRegion, searchQuery, selectedBrands, isPremiumOnly, isOneCareOnly, isLocationActive, userLocation]);
+    }, [allData, selectedRegion, debouncedSearchQuery, selectedBrands, isPremiumOnly, isOneCareOnly, isLocationActive, userLocation]);
 
     const resetFilters = () => {
         setSearchQuery("");

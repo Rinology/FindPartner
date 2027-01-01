@@ -1,7 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
 import Header from './components/Header';
 import ListPanel from './components/ListPanel';
-import StoreDetail from './components/StoreDetail';
 import MapPanel from './components/MapPanel';
 import MobileStoreModal from './components/MobileStoreModal';
 import { useStoreContext } from './StoreContext';

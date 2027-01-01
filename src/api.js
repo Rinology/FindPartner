@@ -48,7 +48,20 @@ async function requestDataWithToken(token) {
 
     try {
         const res = await fetch(CONFIG.GAS_URL, { headers });
-        const data = await res.json();
+        const text = await res.text();
+        let data = null;
+        try {
+            data = text ? JSON.parse(text) : null;
+        } catch {
+            data = null;
+        }
+
+        if (!res.ok) {
+            throw new Error((data && data.error) || `요청 실패 (HTTP ${res.status})`);
+        }
+        if (!data) {
+            throw new Error("서버 응답 형식이 올바르지 않습니다.");
+        }
         if (data.error) throw new Error(data.error);
         return data;
     } catch (err) {

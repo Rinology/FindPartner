@@ -13,3 +13,6 @@ Thumbs.db
 # 라이브러리 폴더 무시 (필수)
 node_modules/
 package-lock.json
+
+# GAS 백업 코드 무시
+gas_code.txt

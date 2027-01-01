@@ -46,7 +46,7 @@ export default async function handler(req, res) {
       } else if (originUrl.origin === allowedOrigin || requestOrigin === allowedOrigin) {
         isAllowed = true;
       }
-    } catch (e) {
+    } catch {
       // URL 파싱 실패시 완전히 일치하는 경우만 허용
       if (requestOrigin === allowedOrigin) {
         isAllowed = true;
@@ -62,7 +62,15 @@ export default async function handler(req, res) {
   }
 
   // 3. CORS 헤더 설정
-  const actualOrigin = origin || (referer ? new URL(referer).origin : allowedOrigin);
+  let refererOrigin = null;
+  if (referer) {
+    try {
+      refererOrigin = new URL(referer).origin;
+    } catch {
+      refererOrigin = null;
+    }
+  }
+  const actualOrigin = origin || refererOrigin || allowedOrigin;
   res.setHeader('Access-Control-Allow-Origin', actualOrigin);
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Recaptcha-Token');

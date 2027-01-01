@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useStoreContext } from '../StoreContext';
-import { getStoreLatLng, openNaverNavi, formatBranchName, getDisplayBrands, getBrandBadgeClass } from '../utils/mapUtils';
+import { getStoreLatLng, openNaverNavi, formatBranchName, getDisplayBrands, getBrandBadgeClass, isStoreClosedToday } from '../utils/mapUtils';
 
 export default function MobileStoreModal() {
     const { selectedStore, setSelectedStore } = useStoreContext();
@@ -72,8 +72,7 @@ export default function MobileStoreModal() {
     const displayBrands = getDisplayBrands(selectedStore);
     const isPremium = selectedStore.grade === 'S';
     const isOneCare = selectedStore.oneCare === 'O';
-    const todayStr = ['일','월','화','수','목','금','토'][new Date().getDay()];
-    const isClosedToday = selectedStore.closed && selectedStore.closed.includes(todayStr);
+    const isClosedToday = isStoreClosedToday(selectedStore.closed);
 
     return (
         <div className="fixed inset-0 z-[3000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">

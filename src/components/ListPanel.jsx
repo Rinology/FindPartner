@@ -1,9 +1,10 @@
-import React, { useRef, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 import { useStoreContext } from '../StoreContext';
 import StoreCard from './StoreCard';
 import ControlArea from './ControlArea';
 import StoreDetail from './StoreDetail';
 import BrandInfo from './BrandInfo';
+import { getStoreKey } from '../utils/mapUtils';
 
 export default function ListPanel() {
     const { 
@@ -78,7 +79,7 @@ export default function ListPanel() {
         };
     }, [isMobile, setIsBottomSheetExpanded, isBottomSheetExpanded]);
 
-    const hasFilters = searchQuery !== "" || selectedBrands.length > 0 || selectedRegion !== 'all' || isPremiumOnly || isOneCareOnly;
+    const hasFilters = searchQuery !== "" || selectedBrands.length > 0 || selectedRegion !== 'all' || isPremiumOnly || isOneCareOnly || isLocationActive;
     const showList = hasFilters || isShowAllActive;
 
     if (!isMobile) {
@@ -96,13 +97,11 @@ export default function ListPanel() {
                             
                             {!loading && !error && showList && filteredData.length === 0 && <div className="text-center py-10 text-gray-500">조건에 맞는 대리점이 없습니다.</div>}
                             
-                            {!loading && !error && showList && filteredData.map((store, i) => (
+                            {!loading && !error && showList && filteredData.map((store) => (
                                 <StoreCard 
-                                    key={store.id || i} 
+                                    key={getStoreKey(store)} 
                                     store={store} 
                                     setSelectedStore={setSelectedStore} 
-                                    isMobile={isMobile} 
-                                    setIsBottomSheetExpanded={setIsBottomSheetExpanded} 
                                 />
                             ))}
 
@@ -131,13 +130,11 @@ export default function ListPanel() {
                     {loading && <div className="text-center py-10 text-gray-500"><i className="fa-solid fa-spinner fa-spin fa-2x mb-4"></i><br/>데이터를 불러오는 중입니다...</div>}
                     {error && <div className="text-center py-10 text-red-500">데이터 로드 실패</div>}
                     {!loading && !error && showList && filteredData.length === 0 && <div className="text-center py-10 text-gray-500">조건에 맞는 대리점이 없습니다.</div>}
-                    {!loading && !error && showList && filteredData.map((store, i) => (
+                    {!loading && !error && showList && filteredData.map((store) => (
                         <StoreCard 
-                            key={store.id || i} 
+                            key={getStoreKey(store)} 
                             store={store} 
                             setSelectedStore={setSelectedStore} 
-                            isMobile={isMobile} 
-                            setIsBottomSheetExpanded={setIsBottomSheetExpanded} 
                         />
                     ))}
                     {!loading && !error && !showList && (

@@ -1,6 +1,5 @@
-import React from 'react';
 import { useStoreContext } from '../StoreContext';
-import { getDisplayBrands, getBrandBadgeClass, openNaverNavi, formatBranchName } from '../utils/mapUtils';
+import { getDisplayBrands, getBrandBadgeClass, openNaverNavi, formatBranchName, isStoreClosedToday, getStoreKey } from '../utils/mapUtils';
 
 export default function StoreDetail() {
     const { selectedStore, setSelectedStore } = useStoreContext();
@@ -16,11 +15,10 @@ export default function StoreDetail() {
     const formattedBranch = formatBranchName(selectedStore.branch);
 
     // Check if closed today
-    const todayStr = ['일','월','화','수','목','금','토'][new Date().getDay()];
-    const isClosedToday = selectedStore.closed && selectedStore.closed.includes(todayStr);
+    const isClosedToday = isStoreClosedToday(selectedStore.closed);
 
     return (
-        <div key={selectedStore.id || selectedStore.name} className="flex flex-col h-full bg-white animate-in slide-in-from-left-4 duration-300">
+        <div key={getStoreKey(selectedStore)} className="flex flex-col h-full bg-white animate-in slide-in-from-left-4 duration-300">
             {/* Header / Actions */}
             <div className="flex items-center justify-between p-4 border-b border-gray-100 shrink-0">
                 <button 

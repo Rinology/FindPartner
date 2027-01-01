@@ -11,7 +11,6 @@
   "dependencies": {
     "@upstash/ratelimit": "^1.0.1",
     "@upstash/redis": "^1.28.4",
-    "jsdom": "^28.1.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
@@ -27,9 +26,7 @@
     "eslint-plugin-react-refresh": "^0.4.14",
     "globals": "^15.11.0",
     "postcss": "^8.4.35",
-    "sharp": "^0.35.1",
     "tailwindcss": "^3.4.1",
-    "ttf2woff2": "^8.0.1",
     "vite": "^8.1.5"
   }
 }
