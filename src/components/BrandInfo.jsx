@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useStoreContext } from '../StoreContext';
 import { getClosestStoreRegion, getBrandBadgeClass } from '../utils/mapUtils';
+import { CONFIG } from '../config';
 
 const QUICK_FILTERS = [
     {
@@ -102,25 +104,61 @@ export default function BrandInfo() {
         setIsBottomSheetExpanded(true);
     };
 
-    return (
-        <div className="flex flex-col items-center justify-start min-h-full p-5 text-center text-gray-500 animate-in fade-in duration-500">
-            <div className="mb-3">
-                <img src="https://cdn.xtron-guide.kr/Common-logo/Xtron_x_Qualisports_Logo_Black.webp" alt="Qualisports x Xtron Logo" className="h-9 object-contain mx-auto" />
-            </div>
-            <p className="text-sm leading-relaxed mb-5 font-medium text-gray-600 break-keep px-2">
-                가까운 공식대리점을 찾아보세요.<br />
-                <span className="text-blue-600 font-bold">지역 선택</span>이나 <span className="text-blue-600 font-bold">내 주변 매장 찾기</span>로 바로 확인할 수 있습니다.
-            </p>
+    const [bannerError, setBannerError] = useState(false);
+    const banner = CONFIG.HOME_EVENT_BANNER;
+    const showBanner = Boolean(banner?.enabled && banner?.imageUrl && !bannerError);
 
-            <button 
-                onClick={handleRequestLocation}
-                className={`mb-2 w-full py-3 rounded-xl font-bold shadow-sm transition-all flex items-center justify-center gap-2 ${isLocationActive ? 'bg-white text-blue-600 border border-blue-600 hover:bg-gray-50' : 'bg-blue-600 hover:bg-blue-700 text-white'}`}
-            >
-                <i className="fa-solid fa-location-crosshairs"></i> {isLocationActive ? "내 위치 끄기" : "내 주변 매장 찾기"}
-            </button>
-            <p className="text-[11px] text-gray-400 font-medium mb-5 flex items-center justify-center gap-1">
-                <i className="fa-solid fa-circle-info text-[10px]"></i> 위치정보 동의가 필요합니다
-            </p>
+    return (
+        <div className="flex flex-col min-h-full p-4 space-y-3.5 text-gray-500 animate-in fade-in duration-500">
+            {/* 컴팩트 상단 헤더: 로고 + 내 주변 찾기 */}
+            <div className="flex items-center justify-between gap-3 pt-1">
+                <div className="flex flex-col items-start gap-1 min-w-0">
+                    <img
+                        src="https://cdn.xtron-guide.kr/Common-logo/Xtron_x_Qualisports_Logo_Black.webp"
+                        alt="Qualisports x Xtron Logo"
+                        className="h-5 object-contain"
+                    />
+                    <p className="text-[11px] font-medium text-gray-500 truncate">
+                        가까운 공식대리점을 찾아보세요
+                    </p>
+                </div>
+                <button
+                    onClick={handleRequestLocation}
+                    title="위치정보 동의가 필요합니다"
+                    className={`px-3 py-2 rounded-lg text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 shrink-0 whitespace-nowrap ${isLocationActive ? 'bg-white text-blue-600 border border-blue-600 hover:bg-gray-50' : 'bg-blue-600 hover:bg-blue-700 text-white'}`}
+                >
+                    <i className="fa-solid fa-location-crosshairs text-[11px]"></i>
+                    <span>{isLocationActive ? '내 위치 끄기' : '내 주변 찾기'}</span>
+                </button>
+            </div>
+
+            {/* 공통 신제품 · 이벤트 CDN 이미지 배너 (config.js의 HOME_EVENT_BANNER에서 제어) */}
+            {showBanner && (
+                banner.linkUrl ? (
+                    <a
+                        href={banner.linkUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="block w-full rounded-xl overflow-hidden border border-gray-200 shadow-sm bg-white hover:opacity-95 transition-opacity"
+                    >
+                        <img
+                            src={banner.imageUrl}
+                            alt={banner.alt || '신제품 및 이벤트 안내'}
+                            onError={() => setBannerError(true)}
+                            className="w-full h-auto object-cover block"
+                        />
+                    </a>
+                ) : (
+                    <div className="w-full rounded-xl overflow-hidden border border-gray-200 shadow-sm bg-white">
+                        <img
+                            src={banner.imageUrl}
+                            alt={banner.alt || '신제품 및 이벤트 안내'}
+                            onError={() => setBannerError(true)}
+                            className="w-full h-auto object-cover block"
+                        />
+                    </div>
+                )
+            )}
 
             {/* 목적별 빠른 찾기 */}
             <div className="w-full bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden text-left">

@@ -22,5 +22,14 @@ export const CONFIG = {
         KAKAO_CHANNEL: "https://pf.kakao.com/_xhxhRZxl/chat",
         REGIST_CENTER: "https://xtroncare.kr",
         PRODUCT_GUIDE: "https://xtron-guide.kr"
+    },
+
+    // 홈 화면 상단 공통 신제품/이벤트 배너 (CDN: https://cdn.xtron-guide.kr/...)
+    // enabled를 true로 바꾸고 imageUrl을 입력하면 배너가 표시됩니다.
+    HOME_EVENT_BANNER: {
+        enabled: false,
+        imageUrl: "", // 예: "https://cdn.xtron-guide.kr/Common-banner/event_banner.webp"
+        alt: "퀄리스포츠 x 엑스트론 신제품 및 이벤트 안내",
+        linkUrl: ""   // 선택 사항 (비워두면 클릭 없는 이미지 배너로 표시)
     }
 };
