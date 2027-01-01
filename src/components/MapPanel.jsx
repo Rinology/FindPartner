@@ -3,6 +3,12 @@ import { useStoreContext } from '../StoreContext';
 import { getMarkerIcon, getStoreLatLng, getStoreKey } from '../utils/mapUtils';
 import { CONFIG } from '../config';
 
+function createTooltipElement(text) {
+    const span = document.createElement('span');
+    span.textContent = text || '';
+    return span;
+}
+
 export default function MapPanel() {
     const { filteredData, selectedStore, setSelectedStore, isBottomSheetExpanded, setIsBottomSheetExpanded, isMobile, userLocation, setUserLocation, selectedBrands, setSelectedBrands, isPremiumOnly, setIsPremiumOnly, isOneCareOnly, setIsOneCareOnly, selectedRegion, isLocationActive, setIsLocationActive, isClustered, setIsClustered } = useStoreContext();
     const [isBrandDropdownOpen, setIsBrandDropdownOpen] = React.useState(false);
@@ -131,8 +137,8 @@ export default function MapPanel() {
                 marker.storeData = store;
                 marker.storeKey = storeKey;
                 
-                // Tooltip
-                marker.bindTooltip(store.name, { 
+                // Tooltip (DOM 텍스트 노드 사용으로 XSS 방지)
+                marker.bindTooltip(createTooltipElement(store.name), { 
                     permanent: isSelected, 
                     direction: 'top', 
                     offset: [0, -25], 
@@ -208,7 +214,7 @@ export default function MapPanel() {
             if (!marker) return;
             marker.setIcon(getMarkerIcon(marker.storeData.category, marker.storeData.grade, isSelected));
             marker.unbindTooltip();
-            marker.bindTooltip(marker.storeData.name, {
+            marker.bindTooltip(createTooltipElement(marker.storeData.name), {
                 permanent: isSelected,
                 direction: 'top',
                 offset: [0, -25],
@@ -229,7 +235,6 @@ export default function MapPanel() {
         const targetKey = getStoreKey(selectedStore);
         const storeMarker = markersRef.current.find(m => m.storeKey === targetKey);
         if (storeMarker) {
-            applyMarkerStyle(storeMarker, true);
             prevSelectedMarkerRef.current = storeMarker;
 
             const focusOnMarker = () => {
@@ -242,12 +247,18 @@ export default function MapPanel() {
             };
 
             const executeFocus = () => {
-                if (isClustered && markerClusterGroup.current && typeof markerClusterGroup.current.zoomToShowLayer === 'function') {
-                    markerClusterGroup.current.zoomToShowLayer(storeMarker, () => {
+                if (isClustered && markerClusterGroup.current && typeof markerClusterGroup.current.zoomToShowLayer === 'function' && markerClusterGroup.current.hasLayer(storeMarker)) {
+                    const visibleParent = markerClusterGroup.current.getVisibleParent(storeMarker);
+                    if (visibleParent && visibleParent !== storeMarker) {
+                        markerClusterGroup.current.zoomToShowLayer(storeMarker, () => {
+                            applyMarkerStyle(storeMarker, true);
+                        });
+                    } else {
                         applyMarkerStyle(storeMarker, true);
                         focusOnMarker();
-                    });
+                    }
                 } else {
+                    applyMarkerStyle(storeMarker, true);
                     focusOnMarker();
                 }
             };

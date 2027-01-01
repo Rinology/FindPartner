@@ -5,7 +5,7 @@
                         "headers":  [
                                         {
                                             "key":  "Content-Security-Policy",
-                                            "value":  "frame-ancestors \u0027self\u0027 https://qualisports.kr https://www.qualisports.kr;"
+                                            "value":  "default-src \u0027self\u0027; script-src \u0027self\u0027 \u0027unsafe-inline\u0027 https://www.google.com https://www.gstatic.com https://www.recaptcha.net; style-src \u0027self\u0027 \u0027unsafe-inline\u0027 https://cdnjs.cloudflare.com; font-src \u0027self\u0027 https://cdnjs.cloudflare.com https://cdn.jsdelivr.net data:; img-src \u0027self\u0027 data: blob: https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://cdn.xtron-guide.kr; connect-src \u0027self\u0027 https://www.google.com https://www.recaptcha.net; frame-src https://www.google.com https://www.recaptcha.net; object-src \u0027none\u0027; base-uri \u0027self\u0027; frame-ancestors \u0027self\u0027 https://qualisports.kr https://www.qualisports.kr;"
                                         },
                                         {
                                             "key":  "Strict-Transport-Security",
@@ -30,7 +30,7 @@
                                         },
                                         {
                                             "key":  "Access-Control-Allow-Methods",
-                                            "value":  "GET, POST, OPTIONS"
+                                            "value":  "GET, OPTIONS"
                                         },
                                         {
                                             "key":  "Access-Control-Allow-Headers",
